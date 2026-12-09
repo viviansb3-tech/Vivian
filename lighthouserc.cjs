@@ -2,6 +2,7 @@ module.exports = {
   ci: {
     collect: {
       staticDistDir: './dist',
+      url: ['/index.html', '/projects.html'],
       numberOfRuns: 2,
       settings: {
         chromeFlags: '--no-sandbox'
