@@ -1,25 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width,initial-scale=1" name="viewport"/>
-<meta content="noindex" name="robots"/>
-<meta content="#f5f3ed" name="theme-color"/>
-<title>404: Vivian Sibanda</title>
-<script data-theme-bootstrap>try{var t=localStorage.getItem('vivian-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch(e){}</script>
-<link href="landing.css" rel="stylesheet"/>
-<link href="mobile-reliability.css" rel="stylesheet"/>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="noindex" name="robots"/>
+  <meta content="#f8f9fa" name="theme-color"/>
+  <title>404 — Vivian Sibanda</title>
+  <script data-theme-bootstrap>try{var t=localStorage.getItem('vivian-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch(e){}</script>
+  <link href="favicon.svg" rel="icon" type="image/svg+xml"/>
+  <link href="site-design.css" rel="stylesheet"/>
 </head>
-<body class="status-page">
-<main class="status-card">
-<p class="eyebrow"><span class="status-dot"></span> VIVIAN / NAVIGATION ERROR</p>
-<h1>404</h1>
-<p>The page you requested is not part of the current portfolio route.</p>
-<div class="status-actions">
-<a class="button button-dark" href="./">Return to portfolio <span aria-hidden="true">→</span></a>
-<a class="text-link" href="projects.html">Browse all 20 projects ↗</a>
-</div>
-</main>
-<script defer src="landing.js"></script>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="wordmark" href="index.html">
+        <span class="wordmark-mark" aria-hidden="true"></span>
+        <span>Vivian Sibanda</span>
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="projects.html">Projects <span class="nav-count tabular">20</span></a>
+        <a href="explorer.html">Research Explorer</a>
+        <a href="index.html#about">About</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn-outline" href="assets/vivian-sibanda-cv.pdf">CV</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span aria-hidden="true">◐</span>
+          <span data-theme-label>Dark</span>
+        </button>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation menu">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="status-main">
+      <p class="mono-label">Navigation · 404</p>
+      <h1>Page not found</h1>
+      <p>The route you requested does not exist in this portfolio. Use the navigation bar above or jump directly to the 20-project archive.</p>
+      <div class="status-actions">
+        <a class="btn-primary" href="index.html">Return home</a>
+        <a class="btn-secondary" href="projects.html">Browse all 20 projects</a>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="landing.js"></script>
 </body>
 </html>

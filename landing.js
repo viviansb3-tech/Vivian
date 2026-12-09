@@ -33,7 +33,7 @@
     root.style.colorScheme = mode;
     var themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', mode === 'dark' ? '#181b17' : '#f5f3ed');
+      themeMeta.setAttribute('content', mode === 'dark' ? '#0d1117' : '#f8f9fa');
     }
     if (toggleBtn) {
       var isDark = mode === 'dark';
@@ -63,33 +63,66 @@
     });
   }
 
+  // Mobile navigation drawer
+  var navToggle = document.getElementById('nav-toggle');
+  var siteNav = document.getElementById('site-nav');
+  if (navToggle && siteNav) {
+    navToggle.addEventListener('click', function () {
+      var open = siteNav.classList.toggle('is-open');
+      navToggle.setAttribute('aria-expanded', String(open));
+    });
+    siteNav.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A' && siteNav.classList.contains('is-open')) {
+        siteNav.classList.remove('is-open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // Interactive 20-project ledger filtering & search
   var filterBar = document.getElementById('project-filters');
-  var grid = document.getElementById('project-grid');
+  var ledger = document.getElementById('project-ledger');
+  var searchInput = document.getElementById('project-search');
   var status = document.getElementById('filter-status');
 
-  if (filterBar && grid) {
-    var pills = Array.prototype.slice.call(filterBar.querySelectorAll('.filter-pill'));
-    var cards = Array.prototype.slice.call(grid.querySelectorAll('.project-card'));
+  if (ledger) {
+    var activeCategory = 'all';
+    var pills = filterBar ? Array.prototype.slice.call(filterBar.querySelectorAll('.filter-pill')) : [];
+    var rows = Array.prototype.slice.call(ledger.querySelectorAll('.ledger-row'));
 
-    function applyFilter(category) {
+    function applyFilter() {
+      var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
       var visible = 0;
-      cards.forEach(function (card) {
-        var match = category === 'all' || card.getAttribute('data-category') === category;
-        card.hidden = !match;
-        if (match) visible += 1;
+      rows.forEach(function (row) {
+        var cat = row.getAttribute('data-category') || '';
+        var text = (row.textContent || '').toLowerCase();
+        var catMatch = activeCategory === 'all' || cat === activeCategory;
+        var queryMatch = !query || text.indexOf(query) !== -1;
+        var show = catMatch && queryMatch;
+        row.hidden = !show;
+        if (show) visible += 1;
       });
       pills.forEach(function (pill) {
-        pill.setAttribute('aria-pressed', String(pill.getAttribute('data-filter') === category));
+        pill.setAttribute('aria-pressed', String(pill.getAttribute('data-filter') === activeCategory));
       });
       if (status) {
         status.textContent = visible + (visible === 1 ? ' project shown' : ' projects shown');
       }
     }
 
-    filterBar.addEventListener('click', function (event) {
-      var btn = event.target.closest('.filter-pill');
-      if (!btn) return;
-      applyFilter(btn.getAttribute('data-filter') || 'all');
-    });
+    if (filterBar) {
+      filterBar.addEventListener('click', function (event) {
+        var btn = event.target.closest('.filter-pill');
+        if (!btn) return;
+        activeCategory = btn.getAttribute('data-filter') || 'all';
+        applyFilter();
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilter);
+    }
+
+    applyFilter();
   }
 })();

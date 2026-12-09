@@ -13,7 +13,7 @@ const deploy = JSON.parse(await readFile(path.join(target,'deployment-meta.json'
 const release = JSON.parse(await readFile(path.join(target,'release-manifest.json'),'utf8'));
 const home = await readFile(path.join(target,'index.html'),'utf8');
 if (!/<h1\b/i.test(home) || !/id="contact"/.test(home)) issues.push('Landing page introduction or contact section is missing.');
-if (!/landing\.css/i.test(home) || !await exists('landing.css')) issues.push('Landing page stylesheet is missing.');
+if (!/site-design\.css/i.test(home) || !await exists('site-design.css')) issues.push('Landing page stylesheet is missing.');
 if (!await exists('projects.html') || !await exists('explorer.html')) issues.push('Project collection or research explorer is missing.');
 if (!/https:\/\/github\.com\/viviansb3-tech/i.test(home)) issues.push('GitHub professional link is missing.');
 if (!/linkedin\.com\/in\/sibanda-vivian/i.test(home)) issues.push('LinkedIn professional link is missing.');

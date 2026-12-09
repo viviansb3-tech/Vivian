@@ -15,14 +15,15 @@ for(const rel of pages){
   const html=await read(rel);
   if(!/name=["']viewport["'][^>]*width=device-width/i.test(html) && !/width=device-width[^>]*name=["']viewport["']/i.test(html)) errors.push(`${rel}: missing responsive viewport meta.`);
   if(/user-scalable\s*=\s*no|maximum-scale\s*=\s*1/i.test(html)) errors.push(`${rel}: zoom is restricted.`);
-  if(rel==='index.html' || rel==='projects.html'){
-    if(!/landing\.css/.test(html)) errors.push(`${rel}: missing landing stylesheet.`);
+  if(rel==='index.html' || rel==='projects.html' || rel==='404.html' || rel==='thanks.html'){
+    if(!/site-design\.css/.test(html)) errors.push(`${rel}: missing site-design.css stylesheet.`);
   }else if(rel==='explorer.html'){
     const bundle=await read('portfolio.min.css');
     if(!/Phase 54 — mobile & cross-device reliability layer/.test(bundle)) errors.push('index.html: Phase 54 mobile layer is not bundled into portfolio.min.css.');
+  }else if(rel.startsWith('projects/')){
+    if(!html.includes('href="../site-design.css"')) errors.push(`${rel}: missing ../site-design.css stylesheet.`);
   }else{
-    const expected=rel.startsWith('projects/')?'../mobile-reliability.css':'mobile-reliability.css';
-    if(!html.includes(`href="${expected}"`) && !html.includes(`href='${expected}'`)) errors.push(`${rel}: mobile reliability stylesheet not linked.`);
+    if(!html.includes('href="mobile-reliability.css"')) errors.push(`${rel}: mobile reliability stylesheet not linked.`);
   }
 }
 const css=await read('mobile-reliability.css');

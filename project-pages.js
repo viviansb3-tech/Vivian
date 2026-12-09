@@ -2,32 +2,10 @@
   'use strict';
 
   var root = document.documentElement;
-  var btn = document.getElementById('project-theme-toggle');
-  var label = btn && btn.querySelector('[data-theme-label]');
   var storageKey = 'vivian-theme';
-
-  var projects = [
-    { file: 'pca.html', title: 'Principal Component Analysis', group: 'Multivariate' },
-    { file: 'factor-analysis.html', title: 'Big Five Factor Analysis', group: 'Multivariate' },
-    { file: 'canonical-correlation.html', title: 'Canonical Correlation Analysis', group: 'Multivariate' },
-    { file: 'hotelling-t2.html', title: "Hotelling's T² Honours Research", group: 'Research' },
-    { file: 'hotelling-simulation.html', title: "Hotelling's T² Simulation", group: 'Simulation' },
-    { file: 'spatial-analysis.html', title: 'Geospatial Analysis', group: 'Spatial' },
-    { file: 'bloemfontein-schools.html', title: 'Bloemfontein Schools', group: 'Spatial' },
-    { file: 'time-series-forecasting.html', title: 'Time-Series Forecasting', group: 'Time Series' },
-    { file: 'financial-volatility.html', title: 'Financial Volatility Modelling', group: 'Time Series' },
-    { file: 'netcare-ppc-cointegration-garch.html', title: 'Netcare + PPC Cointegration & Volatility', group: 'Time Series' },
-    { file: 'cointegration-bitcoin.html', title: 'Cointegration & Bitcoin', group: 'Time Series' },
-    { file: 'regression-modelling.html', title: 'Regression Modelling', group: 'Statistics' },
-    { file: 'eda-data-analysis.html', title: 'EDA & Data Workflows', group: 'Data Science' },
-    { file: 'sampling-survey-analysis.html', title: 'Sampling & Survey Analysis', group: 'Statistics' },
-    { file: 'tutoring-platform.html', title: 'Tutoring Platform', group: 'Software' },
-    { file: 'ridgefield-website.html', title: 'Ridgefield Website', group: 'Software' },
-    { file: 'automated-trading-bot.html', title: 'Automated Trading Bot & Control Center', group: 'Bots & Automation' },
-    { file: 'greylearn-portal.html', title: 'GreyLearn Enrolment Portal', group: 'Software' },
-    { file: 'bloem-byte.html', title: 'Bloem Byte Studio Website', group: 'Software' },
-    { file: 'bursary-search-app.html', title: 'SA Bursary Search App', group: 'Software' }
-  ];
+  var toggleBtn = document.getElementById('theme-toggle') || document.getElementById('project-theme-toggle');
+  var label = toggleBtn && toggleBtn.querySelector('[data-theme-label]');
+  var colorMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
   function getSaved() {
     try {
@@ -46,27 +24,41 @@
   function preferredTheme() {
     var saved = getSaved();
     if (saved === 'light' || saved === 'dark') return saved;
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
-    return 'light';
+    return colorMedia && colorMedia.matches ? 'dark' : 'light';
   }
 
-  function apply(theme) {
-    theme = theme === 'dark' ? 'dark' : 'light';
-    root.setAttribute('data-theme', theme);
-    root.style.colorScheme = theme;
+  function apply(theme, persist) {
+    var mode = theme === 'dark' ? 'dark' : 'light';
+    root.setAttribute('data-theme', mode);
+    root.style.colorScheme = mode;
     var themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', theme === 'dark' ? '#181b17' : '#f5f3ed');
+      themeMeta.setAttribute('content', mode === 'dark' ? '#0d1117' : '#f8f9fa');
     }
-    if (btn) {
-      var isDark = theme === 'dark';
-      btn.setAttribute('aria-pressed', String(isDark));
-      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-      if (label) label.textContent = isDark ? 'LIGHT' : 'DARK';
+    if (toggleBtn) {
+      var isDark = mode === 'dark';
+      toggleBtn.setAttribute('aria-pressed', String(isDark));
+      toggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      if (label) label.textContent = isDark ? 'Light' : 'Dark';
     }
-    save(theme);
+    if (persist) save(mode);
+  }
+
+  apply(preferredTheme(), false);
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', function () {
+      apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+    });
+  }
+
+  var navToggle = document.getElementById('nav-toggle');
+  var siteNav = document.getElementById('site-nav');
+  if (navToggle && siteNav) {
+    navToggle.addEventListener('click', function () {
+      var open = siteNav.classList.toggle('is-open');
+      navToggle.setAttribute('aria-expanded', String(open));
+    });
   }
 
   function currentFile() {
@@ -85,157 +77,124 @@
     return node;
   }
 
-  function createLink(href, className, text) {
+  function link(href, className, text, external) {
     var a = el('a', className, text);
     a.href = href;
-    return a;
-  }
-
-  function createSequenceLink(href, className, ariaLabel, eyebrowText, titleText) {
-    var a = createLink(href, className, null);
-    a.setAttribute('aria-label', ariaLabel);
-    a.appendChild(el('span', '', eyebrowText));
-    a.appendChild(el('strong', '', titleText));
+    if (external) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
     return a;
   }
 
   function installProjectExperience() {
+    var projects = window.VIVIAN_PROJECTS || [];
+    if (!projects.length) return;
+
     var file = currentFile();
-    var index = projects.findIndex(function (project) {
-      return project.file === file;
+    var index = projects.findIndex(function (p) {
+      return p.slug === file;
     });
     if (index < 0) return;
 
     var current = projects[index];
     var prev = projects[index - 1] || null;
     var next = projects[index + 1] || null;
+
     var main = document.querySelector('main');
-    var end = document.querySelector('.project-page-end');
-    var navBadge = document.querySelector('.project-nav__brand b');
+    if (!main) return;
 
-    document.body.setAttribute('data-project-index', String(index + 1));
-    document.body.setAttribute('data-project-group', current.group.toLowerCase().replace(/\s+/g, '-'));
+    // 1. Project Links & Sequence Strip at top of main content
+    var shell = main.querySelector('.archive-shell') || main;
+    if (shell && !shell.querySelector('.project-links-strip')) {
+      var strip = el('section', 'project-links-strip');
+      strip.setAttribute('aria-label', 'Project links and navigation');
 
-    if (navBadge) {
-      navBadge.textContent = 'Project ' + String(index + 1) + ' of ' + String(projects.length);
-    }
+      var meta = el('div', 'project-links-strip__meta');
+      meta.appendChild(el('span', 'mono-label', 'Project ' + (index + 1) + ' of ' + projects.length + ' · ' + current.discipline));
+      meta.appendChild(el('span', 'project-links-strip__stack', current.stack));
+      strip.appendChild(meta);
 
-    if (main && !main.querySelector('.project-context')) {
-      var context = el('div', 'project-context');
-      context.setAttribute('aria-label', 'Breadcrumb');
-      var trail = el('div', 'project-context__trail');
-      trail.appendChild(createLink('../index.html', 'project-context__home', 'Portfolio'));
-      trail.appendChild(el('span', 'project-context__sep', '/'));
-      trail.appendChild(createLink('../projects.html', 'project-context__home', 'Projects'));
-      trail.appendChild(el('span', 'project-context__sep', '/'));
-      var group = el('span', 'project-context__group', current.group);
-      group.setAttribute('aria-current', 'page');
-      trail.appendChild(group);
-      var count = el('span', 'project-context__count', String(index + 1) + ' of ' + String(projects.length));
-      context.appendChild(trail);
-      context.appendChild(count);
-      main.insertBefore(context, main.firstChild);
-    }
-
-    if (end) {
-      end.textContent = '';
-      end.classList.add('project-sequence');
-      var meta = el('div', 'project-sequence__meta');
-      meta.appendChild(el('span', 'project-sequence__eyebrow', 'Continue exploring'));
-      meta.appendChild(el('strong', 'project-sequence__current', current.title));
-      meta.appendChild(el('small', 'project-sequence__group', current.group + ', ' + String(index + 1) + ' of ' + String(projects.length)));
-      var links = el('div', 'project-sequence__links');
-      if (prev) {
-        links.appendChild(createSequenceLink(
-          prev.file,
-          'project-sequence__link project-sequence__link--prev',
-          'Previous project: ' + prev.title,
-          'Previous',
-          prev.title
-        ));
+      var actions = el('div', 'project-links-strip__actions');
+      actions.appendChild(link(current.slug, 'ledger-btn ledger-btn--primary', 'Project link'));
+      if (current.repoUrl) {
+        actions.appendChild(link(current.repoUrl, 'ledger-btn', 'GitHub repository', true));
       } else {
-        links.appendChild(createLink('../projects.html', 'project-sequence__link project-sequence__link--prev', 'All projects'));
+        actions.appendChild(link('https://github.com/viviansb3-tech', 'ledger-btn', 'GitHub profile', true));
       }
-      if (next) {
-        links.appendChild(createSequenceLink(
-          next.file,
-          'project-sequence__link project-sequence__link--next',
-          'Next project: ' + next.title,
-          'Next',
-          next.title
-        ));
+      if (current.explorerHash) {
+        actions.appendChild(link('../' + current.explorerHash, 'ledger-btn', 'Research explorer'));
+      }
+      actions.appendChild(link('../projects.html', 'ledger-btn', 'All 20 projects'));
+      strip.appendChild(actions);
+
+      var title = shell.querySelector('h1');
+      if (title && title.nextSibling) {
+        shell.insertBefore(strip, title.nextSibling);
       } else {
-        links.appendChild(createLink('../index.html#contact', 'project-sequence__link project-sequence__link--next', 'Contact'));
-      }
-      end.appendChild(meta);
-      end.appendChild(links);
-    }
-
-    var progress = el('div', 'project-scroll-progress');
-    progress.setAttribute('aria-hidden', 'true');
-    var progressBar = el('i', 'project-scroll-progress__bar');
-    progress.appendChild(progressBar);
-    document.body.appendChild(progress);
-
-    var ticking = false;
-    function updateProgress() {
-      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      var value = Math.min(1, Math.max(0, window.scrollY / max));
-      progressBar.style.transform = 'scaleX(' + value + ')';
-      ticking = false;
-    }
-    function requestProgress() {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateProgress);
+        shell.prepend(strip);
       }
     }
-    addEventListener('scroll', requestProgress, { passive: true });
-    addEventListener('resize', requestProgress, { passive: true });
-    updateProgress();
-  }
 
-  var colorMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    // 2. Previous / Next navigation + Complete 20-Project Directory at bottom
+    var container = document.createElement('div');
+    container.className = 'container';
 
-  function applyWithPersist(theme, persist) {
-    theme = theme === 'dark' ? 'dark' : 'light';
-    root.setAttribute('data-theme', theme);
-    root.style.colorScheme = theme;
-    var themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) {
-      themeMeta.setAttribute('content', theme === 'dark' ? '#181b17' : '#f5f3ed');
+    var seq = el('nav', 'project-sequence');
+    seq.setAttribute('aria-label', 'Adjacent projects');
+    if (prev) {
+      var prevA = link(prev.slug, 'project-seq-card', null);
+      prevA.appendChild(el('span', 'mono-label', 'Previous project'));
+      prevA.appendChild(el('strong', '', prev.title));
+      seq.appendChild(prevA);
+    } else {
+      var backAll = link('../projects.html', 'project-seq-card', null);
+      backAll.appendChild(el('span', 'mono-label', 'Directory'));
+      backAll.appendChild(el('strong', '', 'All 20 projects'));
+      seq.appendChild(backAll);
     }
-    if (btn) {
-      var isDark = theme === 'dark';
-      btn.setAttribute('aria-pressed', String(isDark));
-      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-      if (label) label.textContent = isDark ? 'Light' : 'Dark';
+    if (next) {
+      var nextA = link(next.slug, 'project-seq-card project-seq-card--next', null);
+      nextA.appendChild(el('span', 'mono-label', 'Next project'));
+      nextA.appendChild(el('strong', '', next.title));
+      seq.appendChild(nextA);
+    } else {
+      var homeA = link('../index.html#projects-index', 'project-seq-card project-seq-card--next', null);
+      homeA.appendChild(el('span', 'mono-label', 'Portfolio home'));
+      homeA.appendChild(el('strong', '', 'Return to index'));
+      seq.appendChild(homeA);
     }
-    if (persist) save(theme);
-  }
+    container.appendChild(seq);
 
-  applyWithPersist(preferredTheme(), false);
+    var band = el('section', 'all-projects-band');
+    band.setAttribute('aria-label', 'All 20 portfolio projects');
+    var head = el('div', 'all-projects-band__head');
+    head.appendChild(el('h2', '', 'All 20 projects'));
+    head.appendChild(link('../projects.html', 'spotlight-link', 'Filter & search directory'));
+    band.appendChild(head);
 
-  if (colorMedia) {
-    var onSystemChange = function (event) {
-      var saved = getSaved();
-      if (saved !== 'light' && saved !== 'dark') {
-        applyWithPersist(event.matches ? 'dark' : 'light', false);
+    var grid = el('div', 'all-projects-grid');
+    projects.forEach(function (proj, i) {
+      var item = link(proj.slug, 'all-projects-link', null);
+      if (proj.slug === current.slug) {
+        item.setAttribute('aria-current', 'page');
       }
-    };
-    if (colorMedia.addEventListener) colorMedia.addEventListener('change', onSystemChange);
-    else if (colorMedia.addListener) colorMedia.addListener(onSystemChange);
-  }
-
-  if (btn) {
-    btn.addEventListener('click', function () {
-      applyWithPersist(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+      var num = el('span', 'tabular', String(i + 1).padStart(2, '0'));
+      var name = el('strong', '', proj.title);
+      item.appendChild(name);
+      item.appendChild(num);
+      grid.appendChild(item);
     });
+    band.appendChild(grid);
+    container.appendChild(band);
+
+    var existingEnd = document.querySelector('.project-page-end');
+    if (existingEnd) {
+      existingEnd.replaceWith(container);
+    } else {
+      document.body.appendChild(container);
+    }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', installProjectExperience, { once: true });
-  } else {
-    installProjectExperience();
-  }
+  installProjectExperience();
 })();

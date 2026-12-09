@@ -8,6 +8,8 @@ const dist = path.join(root, 'dist');
 const rootExtensions = new Set(['.html']);
 const rootFiles = new Set([
   'favicon.svg',
+  'site-design.css',
+  'projects-data.js',
   'landing.css',
   'landing.js',
   'site.webmanifest',
