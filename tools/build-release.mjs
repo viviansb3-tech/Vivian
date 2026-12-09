@@ -9,6 +9,7 @@ const rootExtensions = new Set(['.html']);
 const rootFiles = new Set([
   'favicon.svg',
   'landing.css',
+  'landing.js',
   'site.webmanifest',
   'robots.txt',
   '.nojekyll',
