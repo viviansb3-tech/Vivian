@@ -45,6 +45,25 @@ html[data-theme="dark"] {
   --portrait-bg: #262b24;
 }
 
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --paper: #181b17;
+    --surface: #20241f;
+    --surface-alt: #242922;
+    --surface-hover: #2c3329;
+    --surface-active: #343d30;
+    --ink: #e8e6de;
+    --muted: #a4aa9e;
+    --line: #323830;
+    --accent: #95ad72;
+    --accent-hover: #a7be86;
+    --accent-active: #7e945d;
+    --accent-ink: #181b17;
+    --selection: #354028;
+    --portrait-bg: #262b24;
+  }
+}
+
 * {
   box-sizing: border-box;
 }

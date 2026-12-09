@@ -22,7 +22,11 @@
     { file: 'eda-data-analysis.html', title: 'EDA & Data Workflows', group: 'Data Science' },
     { file: 'sampling-survey-analysis.html', title: 'Sampling & Survey Analysis', group: 'Statistics' },
     { file: 'tutoring-platform.html', title: 'Tutoring Platform', group: 'Software' },
-    { file: 'ridgefield-website.html', title: 'Ridgefield Website', group: 'Software' }
+    { file: 'ridgefield-website.html', title: 'Ridgefield Website', group: 'Software' },
+    { file: 'automated-trading-bot.html', title: 'Automated Trading Bot & Control Center', group: 'Bots & Automation' },
+    { file: 'greylearn-portal.html', title: 'GreyLearn Enrolment Portal', group: 'Software' },
+    { file: 'bloem-byte.html', title: 'Bloem Byte Studio Website', group: 'Software' },
+    { file: 'bursary-search-app.html', title: 'SA Bursary Search App', group: 'Software' }
   ];
 
   function getSaved() {
@@ -191,10 +195,41 @@
     updateProgress();
   }
 
-  apply(preferredTheme());
+  var colorMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function applyWithPersist(theme, persist) {
+    theme = theme === 'dark' ? 'dark' : 'light';
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'dark' ? '#181b17' : '#f5f3ed');
+    }
+    if (btn) {
+      var isDark = theme === 'dark';
+      btn.setAttribute('aria-pressed', String(isDark));
+      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      if (label) label.textContent = isDark ? 'LIGHT' : 'DARK';
+    }
+    if (persist) save(theme);
+  }
+
+  applyWithPersist(preferredTheme(), false);
+
+  if (colorMedia) {
+    var onSystemChange = function (event) {
+      var saved = getSaved();
+      if (saved !== 'light' && saved !== 'dark') {
+        applyWithPersist(event.matches ? 'dark' : 'light', false);
+      }
+    };
+    if (colorMedia.addEventListener) colorMedia.addEventListener('change', onSystemChange);
+    else if (colorMedia.addListener) colorMedia.addListener(onSystemChange);
+  }
+
   if (btn) {
     btn.addEventListener('click', function () {
-      apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      applyWithPersist(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
     });
   }
 

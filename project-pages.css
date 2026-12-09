@@ -1,4 +1,4 @@
-/* Unified project-page shell — aligned with Calm Matte Paper & Apple UI/UX ergonomics. */
+/* Unified project-page shell: aligned with Calm Matte Paper and Apple UI/UX ergonomics. */
 :root {
   color-scheme: light dark;
   --project-bg: #f5f3ed;
@@ -41,6 +41,26 @@ html[data-theme="dark"] {
   --project-cyan: #a7be86;
   --project-accent-ink: #181b17;
   --project-shadow: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --project-bg: #181b17;
+    --project-bg-2: #20241f;
+    --project-text: #e8e6de;
+    --project-muted: #a4aa9e;
+    --project-soft: #8d9387;
+    --project-line: #323830;
+    --project-surface: #20241f;
+    --project-surface-alt: #242922;
+    --project-surface-strong: #181b17;
+    --project-surface-hover: #2c3329;
+    --project-surface-active: #343d30;
+    --project-blue: #95ad72;
+    --project-cyan: #a7be86;
+    --project-accent-ink: #181b17;
+    --project-shadow: none;
+  }
 }
 
 html {
