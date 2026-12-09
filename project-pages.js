@@ -117,21 +117,21 @@
     document.body.setAttribute('data-project-group', current.group.toLowerCase().replace(/\s+/g, '-'));
 
     if (navBadge) {
-      navBadge.textContent = 'PROJECT ' + String(index + 1).padStart(2, '0') + ' / ' + String(projects.length).padStart(2, '0');
+      navBadge.textContent = 'Project ' + String(index + 1) + ' of ' + String(projects.length);
     }
 
     if (main && !main.querySelector('.project-context')) {
       var context = el('div', 'project-context');
       context.setAttribute('aria-label', 'Breadcrumb');
       var trail = el('div', 'project-context__trail');
-      trail.appendChild(createLink('../index.html', 'project-context__home', 'PORTFOLIO'));
+      trail.appendChild(createLink('../index.html', 'project-context__home', 'Portfolio'));
       trail.appendChild(el('span', 'project-context__sep', '/'));
-      trail.appendChild(createLink('../projects.html', 'project-context__home', 'WORK'));
+      trail.appendChild(createLink('../projects.html', 'project-context__home', 'Projects'));
       trail.appendChild(el('span', 'project-context__sep', '/'));
-      var group = el('span', 'project-context__group', current.group.toUpperCase());
+      var group = el('span', 'project-context__group', current.group);
       group.setAttribute('aria-current', 'page');
       trail.appendChild(group);
-      var count = el('span', 'project-context__count', String(index + 1).padStart(2, '0') + ' / ' + String(projects.length).padStart(2, '0'));
+      var count = el('span', 'project-context__count', String(index + 1) + ' of ' + String(projects.length));
       context.appendChild(trail);
       context.appendChild(count);
       main.insertBefore(context, main.firstChild);
@@ -141,31 +141,31 @@
       end.textContent = '';
       end.classList.add('project-sequence');
       var meta = el('div', 'project-sequence__meta');
-      meta.appendChild(el('span', 'project-sequence__eyebrow', 'CONTINUE EXPLORING'));
+      meta.appendChild(el('span', 'project-sequence__eyebrow', 'Continue exploring'));
       meta.appendChild(el('strong', 'project-sequence__current', current.title));
-      meta.appendChild(el('small', 'project-sequence__group', current.group + ' · ' + String(index + 1) + ' of ' + String(projects.length)));
+      meta.appendChild(el('small', 'project-sequence__group', current.group + ', ' + String(index + 1) + ' of ' + String(projects.length)));
       var links = el('div', 'project-sequence__links');
       if (prev) {
         links.appendChild(createSequenceLink(
           prev.file,
           'project-sequence__link project-sequence__link--prev',
           'Previous project: ' + prev.title,
-          '← PREVIOUS',
+          'Previous',
           prev.title
         ));
       } else {
-        links.appendChild(createLink('../projects.html', 'project-sequence__link project-sequence__link--prev', '← ALL WORK'));
+        links.appendChild(createLink('../projects.html', 'project-sequence__link project-sequence__link--prev', 'All projects'));
       }
       if (next) {
         links.appendChild(createSequenceLink(
           next.file,
           'project-sequence__link project-sequence__link--next',
           'Next project: ' + next.title,
-          'NEXT →',
+          'Next',
           next.title
         ));
       } else {
-        links.appendChild(createLink('../index.html#contact', 'project-sequence__link project-sequence__link--next', 'CONTACT →'));
+        links.appendChild(createLink('../index.html#contact', 'project-sequence__link project-sequence__link--next', 'Contact'));
       }
       end.appendChild(meta);
       end.appendChild(links);
@@ -209,7 +209,7 @@
       var isDark = theme === 'dark';
       btn.setAttribute('aria-pressed', String(isDark));
       btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-      if (label) label.textContent = isDark ? 'LIGHT' : 'DARK';
+      if (label) label.textContent = isDark ? 'Light' : 'Dark';
     }
     if (persist) save(theme);
   }

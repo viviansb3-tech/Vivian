@@ -241,10 +241,9 @@ body.project-detail-page .phase44-kicker {
   border-radius: 999px;
   background: var(--project-surface) !important;
   font-family: var(--project-sans) !important;
-  font-size: 11px !important;
+  font-size: 13px !important;
   font-weight: 600 !important;
-  letter-spacing: 0.12em !important;
-  text-transform: uppercase;
+  letter-spacing: 0.01em !important;
 }
 
 body.project-detail-page .archive-title,
@@ -479,10 +478,8 @@ body.project-detail-page .phase47-source-proof a {
   display: block;
   margin-bottom: var(--space-1);
   color: var(--project-blue);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .project-evidence h2 {
@@ -750,10 +747,8 @@ body.project-detail-page .phase47-source-proof a {
 
 .project-sequence__eyebrow {
   color: var(--project-blue);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .project-sequence__current {
