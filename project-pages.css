@@ -123,8 +123,20 @@ body.project-detail-page .phase27-shell {
   left: 0;
   right: 0;
   z-index: 1000;
-  background: var(--project-bg);
+  background: rgba(245, 243, 237, 0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border-bottom: 1px solid var(--project-line);
+}
+
+html[data-theme="dark"] .project-nav {
+  background: rgba(24, 27, 23, 0.78);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .project-nav {
+    background: rgba(24, 27, 23, 0.78);
+  }
 }
 
 .project-nav__inner {
@@ -985,10 +997,9 @@ body.project-detail-page .phase47-source-proof a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .project-nav__link,
-  .project-theme-toggle,
-  .project-sequence__link {
-    transition: none !important;
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 150ms !important;
   }
 
   .project-nav__link:active,
@@ -999,5 +1010,13 @@ body.project-detail-page .phase47-source-proof a {
 
   body.project-detail-page * {
     scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .project-nav {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--project-bg) !important;
   }
 }
